@@ -103,29 +103,55 @@ early after about 60 epochs (about 25 minutes). Test NMSE:
 At high SNR, the fast users set the floor of both methods. The pilots are 9
 symbols apart, which is too far for a Doppler shift above about 700 Hz.
 
-## Inference speed
+## Inference speed, compute and memory
 
 ```bash
-python benchmark.py --checkpoint runs/<run name>/best.pt --batch-sizes 1 4 16 64 256
+python benchmark.py --checkpoint runs/<run name>/best.pt --batch-sizes 1 4 16 64 256 --num-threads 1 4
 ```
 
-For each batch size, `benchmark.py` does 10 warm-up forward passes, then
-times 100 forward passes one by one. It reports the latency of one forward
-pass (mean, median, 90th and 99th percentile, minimum), the latency per
-sample and the throughput, and writes them to `results/benchmark.csv`.
+For each number of CPU threads (reported separately) and each batch size,
+`benchmark.py` reports:
+
+- **Latency.** After 10 warm-up forward passes, it times 100 forward passes
+  one by one: latency of one pass (mean, median, 90th and 99th percentile,
+  minimum), latency per sample, throughput and achieved GFLOP/s.
+- **Time per stage.** It times each stage of the model with forward hooks,
+  in separate forward passes.
+- **Compute.** FLOPs per sample of each stage (matrix products, attention
+  and convolutions; one MAC is 2 FLOPs). Element-wise operations are not
+  counted.
+- **Memory.** How much the peak resident memory of a new process grows
+  during the forward passes. This is an estimate.
+
+It writes `results/benchmark.csv` and `results/benchmark_stages.csv`.
 Without `--checkpoint`, the model of `--config` has random weights, which
-gives the same runtime. Use `--num-threads` to change the number of CPU
-threads.
+gives the same runtime.
 
-Reference values for the default model on a recent laptop CPU:
+Reference values for the default model (171k parameters, 0.65 MB in
+float32, 94.1 MFLOPs = 47.0 M MACs per sample) on a recent laptop CPU:
 
-| Batch size | Latency, 4 threads (ms) | Samples/s, 4 threads | Latency, 1 thread (ms) | Samples/s, 1 thread |
-|---|---|---|---|---|
-| 1 | 1.4 | 720 | 2.1 | 470 |
-| 4 | 3.7 | 1,070 | 7.7 | 520 |
-| 16 | 12.5 | 1,280 | 31.5 | 510 |
-| 64 | 59.7 | 1,070 | 129.0 | 500 |
-| 256 | 216.4 | 1,180 | 521.1 | 490 |
+| Batch size | Latency, 1 thread (ms) | Samples/s | GFLOP/s | Latency, 4 threads (ms) | Samples/s | GFLOP/s | Memory growth (MB) |
+|---|---|---|---|---|---|---|---|
+| 1 | 2.1 | 470 | 44 | 1.4 | 720 | 68 | 5 |
+| 4 | 7.7 | 520 | 49 | 3.8 | 1,060 | 100 | 14 |
+| 16 | 31.8 | 500 | 47 | 12.5 | 1,280 | 120 | 51 |
+| 64 | 129.8 | 490 | 46 | 59.3 | 1,080 | 102 | 204 |
+| 256 | 522.1 | 490 | 46 | 215.3 | 1,190 | 112 | 816 |
+
+Compute and time per stage (share of the forward pass, batch size 1):
+
+| Stage | MFLOPs per sample | Time, 1 thread | Time, 4 threads |
+|---|---|---|---|
+| Pilot upsampler (linear) | 0.5 (1%) | 1% | 1% |
+| Conv block A | 31.9 (34%) | 30% | 28% |
+| Transformer layers | 29.3 (31%) | 35% | 34% |
+| Conv block B | 31.9 (34%) | 30% | 28% |
+| Other stages and operations | 0.4 (0%) | 4% | 9% |
+
+The memory grows by about 3 MB per sample. An estimate from the tensor
+sizes says that most of it is the temporary (im2col) buffers of the
+convolutions: about 1.9 MB per sample for the 32-to-8 channel convolution
+alone.
 
 ## Tests
 
