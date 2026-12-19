@@ -29,6 +29,20 @@ This writes `data/train.npz`, `data/val.npz` and `data/test.npz` (about
 | val | 1,096 |
 | test | 1,074 |
 
+## Channels built by prepare_data.py
+
+With seed 1, `prepare_data.py` gives each channel an RX speed from a uniform
+range of 0 to 90 m/s in a random horizontal direction (maximum Doppler up
+to about 1050 Hz). Then it computes the channel on 120 subcarriers at
+15 kHz and 14 OFDM symbols of 1/14 ms, and scales each channel to unit
+average power.
+
+| Split | RMS delay spread, median | RMS delay spread, 90th percentile | LoS |
+|---|---|---|---|
+| train | 20 ns | 175 ns | 53% |
+| val | 22 ns | 159 ns | 47% |
+| test | 24 ns | 141 ns | 56% |
+
 ## How the dataset was made (already done)
 
 - CSIGen 0.5.0, Sionna RT 2.2.0, Mitsuba 3.9.1.
@@ -57,17 +71,3 @@ csigen-split --run splits/stage1/train --out splits/stage2 --by area --test-rati
 ```
 
 The `split.yaml` of `train/` and `val/` describes the second step only.
-
-## Channels built by prepare_data.py
-
-With seed 1, `prepare_data.py` gives each channel an RX speed from a uniform
-range of 0 to 90 m/s in a random horizontal direction (maximum Doppler up
-to about 1050 Hz). Then it computes the channel on 120 subcarriers at
-15 kHz and 14 OFDM symbols of 1/14 ms, and scales each channel to unit
-average power.
-
-| Split | RMS delay spread, median | RMS delay spread, 90th percentile | LoS |
-|---|---|---|---|
-| train | 20 ns | 175 ns | 53% |
-| val | 22 ns | 159 ns | 47% |
-| test | 24 ns | 141 ns | 56% |
