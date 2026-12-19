@@ -26,11 +26,18 @@ checks this).
 The training, validation and test sets use the same speed range.
 
 The dataset files hold only clean channels, each scaled to unit average
-power. The training and evaluation scripts add the noise at runtime. Because
-the pilots have unit modulus, the LS estimate at a pilot is the channel plus
-complex Gaussian noise. The SNR is set at the pilots of each sample: the
-noise variance is the mean channel power at the pilots divided by the SNR
-(see `fortitran/data.py`).
+power. The training and evaluation scripts add the noise at runtime.
+
+No pilot or data symbols are simulated. With a pilot symbol X, the LS
+estimate is Y/X = H + N/X. For unit-modulus pilots (for example QPSK), N/X
+has the same distribution as N, so the code adds complex Gaussian noise to
+the channel at the pilots directly. The SNR is set at the pilots of each
+sample: the noise variance is the mean channel power at the pilots divided
+by the SNR. The metric is the NMSE of the channel estimate, not a bit error
+rate (see `fortitran/data.py`).
+
+In the settings, "symbols" are the 14 OFDM symbols (time slots) of the grid,
+not modulation symbols.
 
 ## Setup
 

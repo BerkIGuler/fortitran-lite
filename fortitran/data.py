@@ -1,15 +1,20 @@
 """Channel data, pilot noise and the LS baseline.
 
 The dataset files hold clean channels only. The noisy LS estimates at the
-pilots are made at runtime:
+pilots are made at runtime.
 
-    LS = Y / X = H + N / X
+No pilot or data symbols are simulated. In a receiver, a pilot symbol X
+gives Y = H X + N and the LS estimate Y / X = H + N / X. For unit-modulus
+pilots (for example QPSK), N / X has the same distribution as N. Thus the
+code adds the noise to the channel at the pilots directly: LS = H + N.
 
-The pilots are unit-modulus (QPSK) symbols, so N / X has the same
-distribution as N. Thus the LS estimate at a pilot is the true channel at
-that pilot plus complex Gaussian noise. The SNR is set at the pilots of each
-sample: the noise variance is the mean power of the channel at the pilots
-divided by the SNR.
+The SNR is set at the pilots of each sample: the noise variance is the mean
+power of the channel at the pilots divided by the SNR.
+
+The metric is the NMSE of the channel estimate. There is no bit error rate.
+
+In this code, "symbols" in the grid and pilot settings are the 14 OFDM
+symbols (time slots) of the grid, not modulation symbols.
 """
 import numpy as np
 import torch
