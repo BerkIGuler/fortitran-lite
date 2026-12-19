@@ -119,18 +119,33 @@ python train.py --config configs/tran_small.yaml
 | Parameters | 171,032 | 161,430 |
 | MFLOPs per sample | 94.1 | 30.2 |
 | Training time per epoch (4 threads) | 24 s | 6 s |
-| Epochs (early stop), best epoch | 57, 47 | 94, 84 |
+| Best epoch (seeds 1, 2, 3) | 47, 43, 59 | 84, 71, 77 |
 | Inference latency, batch 1, 1 thread | 2.1 ms | 0.85 ms |
 | Inference latency, batch 1, 4 threads | 1.4 ms | 0.58 ms |
 | Memory growth, batch 256 | 816 MB | 409 MB |
 
-| SNR at the pilots (dB) | 0 | 5 | 10 | 15 | 20 | 25 |
-|---|---|---|---|---|---|---|
-| FortiTran NMSE (dB) | -8.6 | -11.4 | -12.7 | -13.2 | -13.4 | -13.4 |
-| Tran NMSE (dB) | -8.2 | -11.2 | -12.8 | -13.5 | -13.7 | -13.8 |
+Test NMSE in dB, mean over 3 training seeds (1, 2, 3), with the lowest and
+the highest value of the seeds. Only the training seed changes. The
+validation and test noise is the same for all runs.
 
-Each model was trained once, with seed 1. Differences of a few tenths of a
-dB can come from the seed alone.
+| SNR at the pilots (dB) | FortiTran | Tran | Tran minus FortiTran |
+|---|---|---|---|
+| 0.0 | -8.63 (-8.65, -8.62) | -8.30 (-8.40, -8.24) | +0.33 |
+| 2.5 | -10.25 (-10.30, -10.21) | -9.88 (-9.99, -9.80) | +0.37 |
+| 5.0 | -11.40 (-11.46, -11.36) | -11.17 (-11.22, -11.12) | +0.23 |
+| 7.5 | -12.17 (-12.19, -12.15) | -12.05 (-12.11, -11.97) | +0.12 |
+| 10.0 | -12.70 (-12.73, -12.66) | -12.68 (-12.79, -12.59) | +0.02 |
+| 12.5 | -13.04 (-13.06, -13.00) | -13.06 (-13.19, -12.96) | -0.02 |
+| 15.0 | -13.21 (-13.24, -13.18) | -13.31 (-13.47, -13.22) | -0.09 |
+| 17.5 | -13.31 (-13.34, -13.28) | -13.43 (-13.62, -13.32) | -0.12 |
+| 20.0 | -13.38 (-13.41, -13.35) | -13.52 (-13.70, -13.41) | -0.13 |
+| 22.5 | -13.42 (-13.44, -13.39) | -13.55 (-13.74, -13.45) | -0.13 |
+| 25.0 | -13.44 (-13.48, -13.40) | -13.58 (-13.78, -13.47) | -0.14 |
+
+Below 7.5 dB, Tran is worse than FortiTran for every seed (0.2 to 0.4 dB in
+the mean). From 10 dB up, the two models are about equal: the mean of Tran
+is up to 0.14 dB better, but its seeds vary by up to 0.37 dB. FortiTran
+varies by at most 0.1 dB over the seeds.
 
 ## Inference speed, compute and memory
 
