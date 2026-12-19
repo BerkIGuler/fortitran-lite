@@ -1,0 +1,40 @@
+# OFDM grid and pilots, as in the AdaFortiTran paper:
+# 120 subcarriers (10 resource blocks at 15 kHz), 14 OFDM symbols (one slot),
+# QPSK pilots on every 3rd subcarrier (1, 4, ..., 118) in symbols 2 and 11 (0-based).
+grid:
+  num_subcarriers: 120
+  num_symbols: 14
+pilots:
+  subcarrier_start: 1
+  subcarrier_step: 3
+  symbols: [2, 11]
+
+# FortiTran without the channel-adaptation module. The paper uses 6 layers and dropout 0.1.
+# Here 1 layer gives the same test NMSE as 3 layers in less time. Dropout is 0 because
+# the runtime noise already gives new inputs in each epoch, and on the CPU the dropout of
+# the attention weights takes about one third of the training time.
+model:
+  patch_size: [3, 2]
+  model_dim: 32
+  num_head: 4
+  num_layers: 1
+  dropout: 0.0
+  activation: gelu
+  max_seq_len: 512
+
+train:
+  data_dir: data          # holds train.npz, val.npz and test.npz
+  seed: 1
+  num_threads: 4          # CPU threads for PyTorch
+  batch_size: 64
+  lr: 1.0e-3
+  lr_decay: 0.995         # exponential decay of the learning rate after each epoch
+  weight_decay: 0.0
+  max_epochs: 100
+  patience: 10            # stop after this many epochs without a better validation loss
+  snr_db: [0.0, 25.0]     # each training sample gets an SNR from this range (uniform, in dB)
+  val_seed: 12345         # fixed noise for the validation set
+
+test:
+  snr_db: [0, 5, 10, 15, 20, 25, 30]
+  seed: 54321             # fixed noise for the test set

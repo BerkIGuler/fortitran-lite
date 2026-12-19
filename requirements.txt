@@ -1,0 +1,7 @@
+torch>=2.2
+numpy>=2.0
+pyyaml>=6.0
+matplotlib>=3.8
+pytest>=8
+# Base install of CSIGen (no ray tracing), to rebuild the channels from the saved paths
+csigen @ git+https://github.com/BerkIGuler/CSIGen.git@f83be810c6baf5763a7c6db66cf4bca647605033

@@ -1,0 +1,121 @@
+# FortiTran Lite
+
+A small, CPU-friendly version of FortiTran, the OFDM channel estimator of
+[AdaFortiTran](https://arxiv.org/abs/2505.09076) without the
+channel-adaptation module. The model gets the noisy least-squares (LS)
+estimates at the pilots and estimates the channel on the full OFDM grid.
+
+The model code is a simplified copy of
+[AdaFortiTran](https://github.com/BerkIGuler/AdaFortiTran). It has the same
+parameter names and the same order of construction as `FortiTranEstimator`
+of that repository. Thus checkpoints of the two codes are interchangeable,
+and the same seed gives the same initial weights (`tests/test_model.py`
+checks this).
+
+## System
+
+| Parameter | Value |
+|---|---|
+| Subcarriers | 120 (10 resource blocks), 15 kHz spacing |
+| OFDM symbols | 14 (one 1 ms slot) |
+| Pilots | QPSK, every 3rd subcarrier (1, 4, ..., 118), symbols 2 and 11 (0-based) |
+| Channels | Ray-traced with [CSIGen](https://github.com/BerkIGuler/CSIGen) in a part of Boston at 3.5 GHz, SISO |
+| RX speed | 0 to 90 m/s, random direction (maximum Doppler up to about 1 kHz) |
+| SNR | Training: uniform from 0 to 25 dB, test: 0 to 30 dB in steps of 5 dB |
+
+The dataset files hold only clean channels, each scaled to unit average
+power. The training and evaluation scripts add the noise at runtime. Because
+the pilots have unit modulus, the LS estimate at a pilot is the channel plus
+complex Gaussian noise with variance 1/SNR (see `fortitran/data.py`).
+
+## Setup
+
+Use Python 3.12 or later.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install --upgrade pip
+# On Linux or Windows, first install the CPU-only PyTorch build (a smaller download):
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+pip install -r requirements.txt
+```
+
+## Data
+
+Get the path files of the dataset (the folders `train/`, `val/` and
+`test/`), then build the channels:
+
+```bash
+python scripts/prepare_data.py --splits <folder with train/ val/ test/> --out data
+```
+
+This takes a few seconds and writes `data/train.npz`, `data/val.npz` and
+`data/test.npz` (about 140 MB in total). The training, validation and test
+users are in different areas of the scene.
+
+## Train and evaluate
+
+```bash
+python train.py --config configs/fortitran_small.yaml
+python evaluate.py --checkpoint runs/<run name>/best.pt
+```
+
+`train.py` writes `runs/<run name>/` with the config, the best checkpoint,
+the loss history and a plot of the training and validation loss.
+`evaluate.py` writes the test NMSE of the model and of the LS baseline
+(linear interpolation) for each SNR, as a CSV file and a plot.
+
+All settings are in `configs/fortitran_small.yaml`. Set `num_threads` to the
+number of CPU cores that PyTorch can use.
+
+### Reference results
+
+With the default config (1 transformer layer, 171k parameters, 4 CPU
+threads), an epoch takes about 25 s on a recent laptop CPU. Training stops
+early after about 60 epochs (about 25 minutes). Test NMSE:
+
+| SNR (dB) | 0 | 5 | 10 | 15 | 20 | 25 | 30 |
+|---|---|---|---|---|---|---|---|
+| FortiTran (dB) | -8.6 | -11.4 | -12.7 | -13.2 | -13.4 | -13.4 | -13.5 |
+| LS, linear interpolation (dB) | -1.4 | -5.6 | -8.8 | -10.6 | -11.3 | -11.6 | -11.7 |
+
+At high SNR, the fast users set the floor of both methods. The pilots are 9
+symbols apart, which is too far for a Doppler shift above about 700 Hz.
+
+## Tests
+
+```bash
+pytest
+```
+
+To also compare the model with the original code, clone AdaFortiTran and
+give its path:
+
+```bash
+git clone https://github.com/BerkIGuler/AdaFortiTran.git ../AdaFortiTran
+ADAFORTITRAN_DIR=../AdaFortiTran pytest
+```
+
+## Layout
+
+```
+fortitran/model.py      FortiTran model
+fortitran/data.py       pilots, runtime noise, LS baseline, NMSE
+configs/                settings of the system, the model and the training
+scripts/prepare_data.py channels from the saved CSIGen paths
+train.py, evaluate.py   training and test
+tests/                  tests
+```
+
+## Citation
+
+```bibtex
+@inproceedings{GulJaf2025,
+  author={Guler, Berkay and Jafarkhani, Hamid},
+  booktitle={ICC 2025 - IEEE International Conference on Communications},
+  title={AdaFortiTran: An Adaptive Transformer Model for Robust OFDM Channel Estimation},
+  year={2025},
+  pages={3797-3802},
+  doi={10.1109/ICC52391.2025.11160810}}
+```
