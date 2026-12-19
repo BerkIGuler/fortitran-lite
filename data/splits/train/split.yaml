@@ -1,0 +1,174 @@
+method: area
+description: Users in randomly chosen square blocks of the scene are test; all channels
+  of a user are on the same side.
+parameters:
+  test_ratio: 0.1111
+  test_ids: null
+  disjoint_users: false
+  block_size: 50.0
+  guard: 0.0
+  seed: 2
+test_blocks:
+- - 1
+  - 16
+- - 2
+  - 5
+- - 3
+  - 6
+- - 3
+  - 7
+- - 3
+  - 11
+- - 3
+  - 12
+- - 4
+  - 3
+- - 4
+  - 9
+- - 4
+  - 13
+- - 4
+  - 16
+- - 5
+  - 6
+- - 5
+  - 11
+- - 6
+  - 2
+- - 6
+  - 8
+- - 7
+  - 2
+- - 9
+  - 3
+- - 9
+  - 6
+- - 9
+  - 9
+- - 9
+  - 11
+- - 10
+  - 0
+- - 10
+  - 2
+- - 10
+  - 4
+- - 11
+  - 1
+- - 11
+  - 16
+- - 12
+  - 13
+- - 13
+  - 8
+- - 15
+  - 0
+- - 15
+  - 6
+- - 16
+  - 4
+- - 16
+  - 6
+- - 17
+  - 9
+block_origin:
+- -491.90118408203125
+- -413.076904296875
+num_blocks: 271
+num_guarded_users: 0
+num_users_dropped_shared_position: 0
+source:
+  run_dir: splits/stage1/train
+  scene_name: boston_1
+  run_timestamp: '20261219_015336'
+  csigen_version: 0.5.0
+split_by:
+  csigen_version: 0.5.0
+  git_commit: null
+  command: csigen-split --run splits/_stage1/train --out splits/_stage2 --by area
+    --test-ratio 0.1111 --seed 2
+  timestamp: '20261219_020724'
+num_channels:
+  train: 8366
+  test: 1096
+num_channels_dropped: 0
+num_users:
+  train: 8366
+  test: 1096
+num_users_in_both: 0
+channels_per_tx:
+  train:
+  - 242
+  - 222
+  - 229
+  - 223
+  - 212
+  - 225
+  - 237
+  - 237
+  - 257
+  - 250
+  - 242
+  - 239
+  - 244
+  - 220
+  - 211
+  - 254
+  - 198
+  - 253
+  - 246
+  - 262
+  - 243
+  - 234
+  - 206
+  - 219
+  - 238
+  - 212
+  - 234
+  - 225
+  - 221
+  - 229
+  - 223
+  - 234
+  - 218
+  - 238
+  - 245
+  - 244
+  test:
+  - 28
+  - 19
+  - 44
+  - 46
+  - 56
+  - 44
+  - 23
+  - 12
+  - 29
+  - 27
+  - 21
+  - 20
+  - 14
+  - 4
+  - 15
+  - 23
+  - 55
+  - 8
+  - 17
+  - 11
+  - 7
+  - 40
+  - 68
+  - 67
+  - 11
+  - 32
+  - 34
+  - 41
+  - 37
+  - 34
+  - 36
+  - 31
+  - 40
+  - 44
+  - 31
+  - 27
+side: train

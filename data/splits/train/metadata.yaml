@@ -1,0 +1,443 @@
+cfr_axes:
+- rx
+- rx_ant
+- tx
+- tx_ant
+- ofdm_symbol
+- subcarrier
+cfr_per_tx_dtypes:
+- complex64
+- complex64
+- complex64
+- complex64
+- complex64
+- complex64
+- complex64
+- complex64
+- complex64
+- complex64
+- complex64
+- complex64
+- complex64
+- complex64
+- complex64
+- complex64
+- complex64
+- complex64
+- complex64
+- complex64
+- complex64
+- complex64
+- complex64
+- complex64
+- complex64
+- complex64
+- complex64
+- complex64
+- complex64
+- complex64
+- complex64
+- complex64
+- complex64
+- complex64
+- complex64
+- complex64
+cfr_per_tx_shapes:
+- - 242
+  - 1
+  - 1
+  - 1
+  - 14
+  - 120
+- - 222
+  - 1
+  - 1
+  - 1
+  - 14
+  - 120
+- - 229
+  - 1
+  - 1
+  - 1
+  - 14
+  - 120
+- - 223
+  - 1
+  - 1
+  - 1
+  - 14
+  - 120
+- - 212
+  - 1
+  - 1
+  - 1
+  - 14
+  - 120
+- - 225
+  - 1
+  - 1
+  - 1
+  - 14
+  - 120
+- - 237
+  - 1
+  - 1
+  - 1
+  - 14
+  - 120
+- - 237
+  - 1
+  - 1
+  - 1
+  - 14
+  - 120
+- - 257
+  - 1
+  - 1
+  - 1
+  - 14
+  - 120
+- - 250
+  - 1
+  - 1
+  - 1
+  - 14
+  - 120
+- - 242
+  - 1
+  - 1
+  - 1
+  - 14
+  - 120
+- - 239
+  - 1
+  - 1
+  - 1
+  - 14
+  - 120
+- - 244
+  - 1
+  - 1
+  - 1
+  - 14
+  - 120
+- - 220
+  - 1
+  - 1
+  - 1
+  - 14
+  - 120
+- - 211
+  - 1
+  - 1
+  - 1
+  - 14
+  - 120
+- - 254
+  - 1
+  - 1
+  - 1
+  - 14
+  - 120
+- - 198
+  - 1
+  - 1
+  - 1
+  - 14
+  - 120
+- - 253
+  - 1
+  - 1
+  - 1
+  - 14
+  - 120
+- - 246
+  - 1
+  - 1
+  - 1
+  - 14
+  - 120
+- - 262
+  - 1
+  - 1
+  - 1
+  - 14
+  - 120
+- - 243
+  - 1
+  - 1
+  - 1
+  - 14
+  - 120
+- - 234
+  - 1
+  - 1
+  - 1
+  - 14
+  - 120
+- - 206
+  - 1
+  - 1
+  - 1
+  - 14
+  - 120
+- - 219
+  - 1
+  - 1
+  - 1
+  - 14
+  - 120
+- - 238
+  - 1
+  - 1
+  - 1
+  - 14
+  - 120
+- - 212
+  - 1
+  - 1
+  - 1
+  - 14
+  - 120
+- - 234
+  - 1
+  - 1
+  - 1
+  - 14
+  - 120
+- - 225
+  - 1
+  - 1
+  - 1
+  - 14
+  - 120
+- - 221
+  - 1
+  - 1
+  - 1
+  - 14
+  - 120
+- - 229
+  - 1
+  - 1
+  - 1
+  - 14
+  - 120
+- - 223
+  - 1
+  - 1
+  - 1
+  - 14
+  - 120
+- - 234
+  - 1
+  - 1
+  - 1
+  - 14
+  - 120
+- - 218
+  - 1
+  - 1
+  - 1
+  - 14
+  - 120
+- - 238
+  - 1
+  - 1
+  - 1
+  - 14
+  - 120
+- - 245
+  - 1
+  - 1
+  - 1
+  - 14
+  - 120
+- - 244
+  - 1
+  - 1
+  - 1
+  - 14
+  - 120
+config:
+  antenna_height_offset: 10.0
+  azimuth_offset: 0.0
+  bs_mast_height: null
+  bs_positions: null
+  carrier_frequency: 3500000000.0
+  cfr_normalize: false
+  cfr_normalize_delays: false
+  cfr_out_type: numpy
+  clip_terrain_to_buildings: true
+  mechanical_tilt: 10.0
+  mobility_preset: stationary
+  mobility_presets:
+    fast_walking:
+      direction_mode: random
+      orientation_mode: random
+      speed_distribution: uniform_continuous
+      speed_max: 2.5
+      speed_min: 1.5
+    pedestrian:
+      direction_mode: random
+      orientation_mode: random
+      speed_distribution: pedestrian
+      speed_max: null
+      speed_min: null
+    pedestrian_to_tx:
+      direction_mode: random
+      orientation_mode: to_tx
+      speed_distribution: pedestrian
+      speed_max: null
+      speed_min: null
+    slow_walking:
+      direction_mode: random
+      orientation_mode: random
+      speed_distribution: uniform_continuous
+      speed_max: 1.5
+      speed_min: 0.5
+    stationary:
+      direction_mode: null
+      orientation_mode: random
+      speed_distribution: null
+      speed_max: null
+      speed_min: null
+    stationary_to_tx:
+      direction_mode: null
+      orientation_mode: to_tx
+      speed_distribution: null
+      speed_max: null
+      speed_min: null
+    vehicular:
+      direction_mode: random
+      orientation_mode: random
+      speed_distribution: vehicular
+      speed_max: null
+      speed_min: null
+  num_deployment_buildings: 6
+  num_ofdm_symbols: 14
+  num_sectors: 6
+  num_subcarriers: 120
+  num_user_samples_per_tx: 300
+  override_ground_material: asphalt_concrete
+  path_solver_diffraction: true
+  path_solver_diffraction_lit_region: false
+  path_solver_diffuse_reflection: false
+  path_solver_edge_diffraction: true
+  path_solver_los_mode: true
+  path_solver_max_depth: 5
+  path_solver_max_num_paths_per_src: 10000000
+  path_solver_per_tx_users_only: true
+  path_solver_refraction: true
+  path_solver_rx_batch_size: 50
+  path_solver_samples_per_src: 10000000
+  path_solver_seed: 1
+  path_solver_spec_table_size: 400000000
+  path_solver_specular_reflection: true
+  path_solver_synthetic_array: true
+  radio_map_diffraction: true
+  radio_map_diffraction_lit_region: false
+  radio_map_diffuse_reflection: false
+  radio_map_edge_diffraction: true
+  radio_map_max_depth: 5
+  radio_map_refraction: true
+  radio_map_samples_per_tx: 1000000
+  radio_map_seed: 1
+  radio_map_specular_reflection: true
+  receivers_from: null
+  rx_horizontal_spacing: 0.5
+  rx_num_cols: 1
+  rx_num_rows: 1
+  rx_pattern: iso
+  rx_polarization: V
+  rx_vertical_spacing: 0.5
+  sample_center_pos: true
+  save_cfr: false
+  save_paths: true
+  scene_center:
+  - 0.0
+  - 0.0
+  scene_edge_epsilon: 1.0
+  scene_xml_path: scenes/boston_1/scene.xml
+  subcarrier_spacing: 15000.0
+  terrain_clip_margin: 15.0
+  tx_association: true
+  tx_horizontal_spacing: 0.5
+  tx_num_cols: 1
+  tx_num_rows: 1
+  tx_pattern: tr38901
+  tx_polarization: V
+  tx_power_dbm: 43.0
+  tx_vertical_spacing: 0.5
+  user_sample_max_dist: 10000.0
+  user_sample_max_val_db: 100
+  user_sample_metric: path_gain
+  user_sample_min_dist: 0.0
+  user_sample_min_val_db: -150
+  user_sample_seed: 1
+  user_shift_from_ground: 1.5
+csigen_version: 0.5.0
+num_sectors: 6
+num_txs: 36
+num_users: 8366
+run_timestamp: '20261219_015336'
+rx_array:
+  antenna_index: p * num_rows * num_cols + c * num_rows + r
+  horizontal_spacing: 0.5
+  num_ant: 1
+  num_cols: 1
+  num_polarizations: 1
+  num_rows: 1
+  pattern: iso
+  polarization: V
+  vertical_spacing: 0.5
+scene_name: boston_1
+source_total_users: 10543
+source_users_per_tx:
+- 297
+- 294
+- 293
+- 298
+- 292
+- 289
+- 296
+- 295
+- 292
+- 289
+- 294
+- 294
+- 295
+- 281
+- 289
+- 294
+- 298
+- 298
+- 291
+- 288
+- 295
+- 295
+- 296
+- 292
+- 297
+- 292
+- 291
+- 297
+- 297
+- 292
+- 284
+- 289
+- 292
+- 291
+- 293
+- 293
+split_side: train
+tx_array:
+  antenna_index: p * num_rows * num_cols + c * num_rows + r
+  horizontal_spacing: 0.5
+  num_ant: 1
+  num_cols: 1
+  num_polarizations: 1
+  num_rows: 1
+  pattern: tr38901
+  polarization: V
+  vertical_spacing: 0.5

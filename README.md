@@ -54,16 +54,16 @@ pip install -r requirements.txt
 
 ## Data
 
-Get the path files of the dataset (the folders `train/`, `val/` and
-`test/`), then build the channels:
+The repository holds the dataset as CSIGen path files in `data/splits/`
+(7 MB, see `data/README.md`). Build the channels from them:
 
 ```bash
-python scripts/prepare_data.py --splits <folder with train/ val/ test/> --out data
+python scripts/prepare_data.py
 ```
 
 This takes a few seconds and writes `data/train.npz`, `data/val.npz` and
-`data/test.npz` (about 140 MB in total). The training, validation and test
-users are in different areas of the scene.
+`data/test.npz` (about 140 MB in total, not in git). The training,
+validation and test users are in different areas of the scene.
 
 ## Train and evaluate
 
@@ -218,6 +218,7 @@ fortitran/model.py      FortiTran model
 fortitran/data.py       pilots, runtime noise, LS baseline, NMSE
 configs/                settings of the system, the model and the training
                         (fortitran_small.yaml, and tran_small.yaml without conv blocks)
+data/                   dataset: CSIGen path files of the splits (see data/README.md)
 scripts/prepare_data.py channels from the saved CSIGen paths
 train.py, evaluate.py   training and test
 benchmark.py            inference latency and throughput on the CPU

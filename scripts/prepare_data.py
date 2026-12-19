@@ -1,6 +1,6 @@
 """Build the clean channels of each split from the saved CSIGen paths.
 
-    python scripts/prepare_data.py --splits <dir with train/ val/ test/> --out data
+    python scripts/prepare_data.py --splits data/splits --out data
 
 Each split folder is a CSIGen run (channel_tx_*.npz files and metadata.yaml)
 that holds only the paths of the channels. For each channel, this script
@@ -57,7 +57,7 @@ def prepare_split(run_dir, num_subcarriers, subcarrier_spacing, num_symbols, sym
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--splits", type=Path, required=True, help="folder with the train/, val/ and test/ runs")
+    parser.add_argument("--splits", type=Path, default=Path("data/splits"), help="folder with the train/, val/ and test/ runs")
     parser.add_argument("--out", type=Path, default=Path("data"))
     parser.add_argument("--num-subcarriers", type=int, default=120)
     parser.add_argument("--subcarrier-spacing", type=float, default=15e3)

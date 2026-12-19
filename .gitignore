@@ -4,7 +4,6 @@ __pycache__/
 .venv/
 runs/
 results/
-data/
-*.npz
+data/*.npz
 *.pt
 .DS_Store
