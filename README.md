@@ -103,6 +103,30 @@ early after about 60 epochs (about 25 minutes). Test NMSE:
 At high SNR, the fast users set the floor of both methods. The pilots are 9
 symbols apart, which is too far for a Doppler shift above about 700 Hz.
 
+## Inference speed
+
+```bash
+python benchmark.py --checkpoint runs/<run name>/best.pt --batch-sizes 1 4 16 64 256
+```
+
+For each batch size, `benchmark.py` does 10 warm-up forward passes, then
+times 100 forward passes one by one. It reports the latency of one forward
+pass (mean, median, 90th and 99th percentile, minimum), the latency per
+sample and the throughput, and writes them to `results/benchmark.csv`.
+Without `--checkpoint`, the model of `--config` has random weights, which
+gives the same runtime. Use `--num-threads` to change the number of CPU
+threads.
+
+Reference values for the default model on a recent laptop CPU:
+
+| Batch size | Latency, 4 threads (ms) | Samples/s, 4 threads | Latency, 1 thread (ms) | Samples/s, 1 thread |
+|---|---|---|---|---|
+| 1 | 1.4 | 720 | 2.1 | 470 |
+| 4 | 3.7 | 1,070 | 7.7 | 520 |
+| 16 | 12.5 | 1,280 | 31.5 | 510 |
+| 64 | 59.7 | 1,070 | 129.0 | 500 |
+| 256 | 216.4 | 1,180 | 521.1 | 490 |
+
 ## Tests
 
 ```bash
@@ -125,6 +149,7 @@ fortitran/data.py       pilots, runtime noise, LS baseline, NMSE
 configs/                settings of the system, the model and the training
 scripts/prepare_data.py channels from the saved CSIGen paths
 train.py, evaluate.py   training and test
+benchmark.py            inference latency and throughput on the CPU
 tests/                  tests
 ```
 
