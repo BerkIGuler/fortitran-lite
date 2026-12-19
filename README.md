@@ -103,6 +103,35 @@ early after about 60 epochs (about 25 minutes). Test NMSE:
 At high SNR, the fast users set the floor of both methods. The pilots are 9
 symbols apart, which is too far for a Doppler shift above about 700 Hz.
 
+### Tran: FortiTran without the conv blocks
+
+`configs/tran_small.yaml` removes the two conv blocks (`conv_blocks:
+false`). The transformer then gets the patches of the upsampled grid, and
+the output is the upsampled grid plus the folded transformer output. All
+other settings are the same as in `configs/fortitran_small.yaml`.
+
+```bash
+python train.py --config configs/tran_small.yaml
+```
+
+| | FortiTran | Tran |
+|---|---|---|
+| Parameters | 171,032 | 161,430 |
+| MFLOPs per sample | 94.1 | 30.2 |
+| Training time per epoch (4 threads) | 24 s | 6 s |
+| Epochs (early stop), best epoch | 57, 47 | 94, 84 |
+| Inference latency, batch 1, 1 thread | 2.1 ms | 0.85 ms |
+| Inference latency, batch 1, 4 threads | 1.4 ms | 0.58 ms |
+| Memory growth, batch 256 | 816 MB | 409 MB |
+
+| SNR at the pilots (dB) | 0 | 5 | 10 | 15 | 20 | 25 |
+|---|---|---|---|---|---|---|
+| FortiTran NMSE (dB) | -8.6 | -11.4 | -12.7 | -13.2 | -13.4 | -13.4 |
+| Tran NMSE (dB) | -8.2 | -11.2 | -12.8 | -13.5 | -13.7 | -13.8 |
+
+Each model was trained once, with seed 1. Differences of a few tenths of a
+dB can come from the seed alone.
+
 ## Inference speed, compute and memory
 
 ```bash
@@ -173,6 +202,7 @@ ADAFORTITRAN_DIR=../AdaFortiTran pytest
 fortitran/model.py      FortiTran model
 fortitran/data.py       pilots, runtime noise, LS baseline, NMSE
 configs/                settings of the system, the model and the training
+                        (fortitran_small.yaml, and tran_small.yaml without conv blocks)
 scripts/prepare_data.py channels from the saved CSIGen paths
 train.py, evaluate.py   training and test
 benchmark.py            inference latency and throughput on the CPU

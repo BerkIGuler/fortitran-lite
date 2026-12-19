@@ -16,6 +16,11 @@ The parameter names and the order of construction are the same as in
 FortiTranEstimator of the original AdaFortiTran code. Thus a checkpoint of
 one model loads into the other, and the same seed gives the same initial
 weights.
+
+Tran is the same model without the two conv blocks (conv_blocks=False): the
+conv blocks (A) and (B) become identity operations, so the transformer gets
+the patches of the upsampled grid, and the output is the upsampled grid
+plus the folded transformer output.
 """
 import torch
 from torch import nn
@@ -76,7 +81,7 @@ class TransformerEncoderForChannels(nn.Module):
 class FortiTran(nn.Module):
     def __init__(self, num_subcarriers=120, num_symbols=14, num_pilot_subcarriers=40,
                  num_pilot_symbols=2, patch_size=(3, 2), model_dim=32, num_head=4,
-                 num_layers=6, dropout=0.1, activation="gelu", max_seq_len=512):
+                 num_layers=6, dropout=0.1, activation="gelu", max_seq_len=512, conv_blocks=True):
         super().__init__()
         self.grid_size = (num_subcarriers, num_symbols)
         patch_size = tuple(patch_size)
@@ -84,12 +89,12 @@ class FortiTran(nn.Module):
 
         self.pilot_upsampler = nn.Linear(num_pilot_subcarriers * num_pilot_symbols,
                                          num_subcarriers * num_symbols)
-        self.initial_enhancer = ConvEnhancer()
+        self.initial_enhancer = ConvEnhancer() if conv_blocks else nn.Identity()
         self.to_patches = nn.Unfold(kernel_size=patch_size, stride=patch_size)
         self.transformer_encoder = TransformerEncoderForChannels(
             patch_length, model_dim, num_head, num_layers, dropout, activation, max_seq_len)
         self.from_patches = nn.Fold(output_size=self.grid_size, kernel_size=patch_size, stride=patch_size)
-        self.final_refiner = ConvEnhancer()
+        self.final_refiner = ConvEnhancer() if conv_blocks else nn.Identity()
 
     def forward(self, pilots):
         """pilots: complex [B, 40, 2] -> channel estimate: complex [B, 120, 14]."""

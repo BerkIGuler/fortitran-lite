@@ -31,6 +31,7 @@ def main():
     model.load_state_dict(ckpt["model"])
     model.eval()
     ls = LSInterpolator(pilots)
+    name = "FortiTran" if cfg["model"].get("conv_blocks", True) else "Tran"
 
     h_test = load_channels(Path(args.data_dir or cfg["train"]["data_dir"]) / "test.npz")
     print(f"Test: {len(h_test)} channels, checkpoint of epoch {ckpt['epoch']}")
@@ -43,18 +44,18 @@ def main():
             h_model = torch.cat([model(x[i:i + 256]) for i in range(0, len(x), 256)])
         row = (snr_db, to_db(nmse(h_model, h_test)), to_db(nmse(ls(x), h_test)))
         rows.append(row)
-        print(f"SNR {snr_db:4.1f} dB  FortiTran {row[1]:7.2f} dB  LS {row[2]:7.2f} dB")
+        print(f"SNR {snr_db:4.1f} dB  {name} {row[1]:7.2f} dB  LS {row[2]:7.2f} dB")
 
     out_dir = Path(args.checkpoint).parent
     with open(out_dir / "nmse_vs_snr.csv", "w", newline="") as f:
         writer = csv.writer(f)
-        writer.writerow(["snr_db", "fortitran_nmse_db", "ls_nmse_db"])
+        writer.writerow(["snr_db", "model_nmse_db", "ls_nmse_db"])
         writer.writerows(rows)
 
     snr, model_db, ls_db = zip(*rows)
     plt.figure(figsize=(6, 4))
     plt.plot(snr, ls_db, "s--", label="LS (linear interpolation)")
-    plt.plot(snr, model_db, "o-", label="FortiTran")
+    plt.plot(snr, model_db, "o-", label=name)
     plt.xlabel("SNR (dB)")
     plt.ylabel("NMSE (dB)")
     plt.grid(True, alpha=0.3)

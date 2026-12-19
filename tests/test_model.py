@@ -67,6 +67,18 @@ def test_output_shape():
     assert model(x).shape == (4, 120, 14)
 
 
+def test_tran_has_no_conv_blocks():
+    tran = build_model(load_config("configs/tran_small.yaml")).eval()
+    fortitran = build_model(CONFIG)
+    assert not any(isinstance(m, torch.nn.Conv2d) for m in tran.modules())
+    conv_params = sum(p.numel() for m in fortitran.modules() if isinstance(m, torch.nn.Conv2d)
+                      for p in m.parameters())
+    assert (sum(p.numel() for p in tran.parameters())
+            == sum(p.numel() for p in fortitran.parameters()) - conv_params)
+    x = torch.randn(4, *build_pilots(CONFIG).shape, dtype=torch.complex64)
+    assert tran(x).shape == (4, 120, 14)
+
+
 def test_pilot_pattern_of_the_paper():
     pilots = build_pilots(CONFIG)
     assert pilots.shape == (40, 2)
