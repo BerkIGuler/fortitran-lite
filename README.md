@@ -79,10 +79,19 @@ With the default config (1 transformer layer, 171k parameters, 4 CPU
 threads), an epoch takes about 25 s on a recent laptop CPU. Training stops
 early after about 60 epochs (about 25 minutes). Test NMSE:
 
-| SNR (dB) | 0 | 5 | 10 | 15 | 20 | 25 | 30 |
-|---|---|---|---|---|---|---|---|
-| FortiTran (dB) | -8.6 | -11.4 | -12.7 | -13.2 | -13.4 | -13.4 | -13.5 |
-| LS, linear interpolation (dB) | -1.4 | -5.6 | -8.8 | -10.6 | -11.3 | -11.6 | -11.7 |
+| SNR at the pilots (dB) | FortiTran NMSE (dB) | LS NMSE, linear interpolation (dB) |
+|---|---|---|
+| 0.0 | -8.6 | -1.4 |
+| 2.5 | -10.2 | -3.6 |
+| 5.0 | -11.4 | -5.6 |
+| 7.5 | -12.2 | -7.4 |
+| 10.0 | -12.7 | -8.8 |
+| 12.5 | -13.0 | -9.8 |
+| 15.0 | -13.2 | -10.6 |
+| 17.5 | -13.3 | -11.0 |
+| 20.0 | -13.4 | -11.3 |
+| 22.5 | -13.4 | -11.5 |
+| 25.0 | -13.4 | -11.6 |
 
 At high SNR, the fast users set the floor of both methods. The pilots are 9
 symbols apart, which is too far for a Doppler shift above about 700 Hz.
