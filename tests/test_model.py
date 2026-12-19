@@ -1,9 +1,55 @@
-"""Tests of the model, the pilot noise and the LS baseline."""
+"""Tests of the model, the pilot noise and the LS and LMMSE baselines."""
 import pytest
 import torch
 
 from fortitran import build_model, build_pilots, load_config
-from fortitran.data import LSInterpolator, noisy_pilots
+from fortitran.data import LMMSEEstimator, LSInterpolator, nmse, noise_variance, noisy_pilots
+
+
+def gaussian_channels(n, rank, seed):
+    """Zero-mean complex Gaussian channels [n, 120, 14] with a fixed covariance of the given rank."""
+    g = torch.Generator().manual_seed(0)
+    a = torch.complex(torch.randn(120 * 14, rank, generator=g), torch.randn(120 * 14, rank, generator=g))
+    g = torch.Generator().manual_seed(seed)
+    z = torch.complex(torch.randn(rank, n, generator=g), torch.randn(rank, n, generator=g)) / 2 ** 0.5
+    return (a @ z / rank ** 0.5).T.reshape(n, 120, 14), a / rank ** 0.5
+
+
+def test_lmmse_matches_the_theory_for_gaussian_channels():
+    pilots = build_pilots(CONFIG)
+    h_train, a = gaussian_channels(20000, rank=30, seed=1)
+    h_test, _ = gaussian_channels(2000, rank=30, seed=2)
+    noise_var = torch.full((2000,), 0.5)
+    g = torch.Generator().manual_seed(3)
+    noise = torch.complex(torch.randn(2000, 40, 2, generator=g), torch.randn(2000, 40, 2, generator=g))
+    y_p = pilots.take(h_test) + (0.5 / 2) ** 0.5 * noise
+    h_hat = LMMSEEstimator(h_train, pilots)(y_p, noise_var)
+
+    # Theory: error covariance C - C_hp (C_pp + noise_var I)^-1 C_ph, with C = A A^H
+    c = (a @ a.conj().T).to(torch.complex128)
+    idx = (pilots.subcarriers.view(-1, 1) * 14 + pilots.symbols.view(1, -1)).reshape(-1)
+    c_hp, c_pp = c[:, idx], c[idx][:, idx]
+    error = c - c_hp @ torch.linalg.solve(c_pp + 0.5 * torch.eye(80), c_hp.conj().T)
+    theory = (torch.trace(error) / torch.trace(c)).real.item()
+    mse = ((h_hat - h_test).abs().pow(2).sum() / h_test.abs().pow(2).sum()).item()
+    assert mse == pytest.approx(theory, rel=0.02)  # measured gap: about 0.3%, from the finite test set
+
+
+def test_lmmse_is_almost_exact_without_noise_for_low_rank_channels():
+    pilots = build_pilots(CONFIG)
+    h_train, _ = gaussian_channels(2000, rank=10, seed=1)
+    h_test, _ = gaussian_channels(100, rank=10, seed=2)
+    h_hat = LMMSEEstimator(h_train, pilots)(pilots.take(h_test), torch.full((100,), 1e-9))
+    assert nmse(h_hat, h_test) < 1e-6
+
+
+def test_noise_variance_matches_noisy_pilots():
+    pilots = build_pilots(CONFIG)
+    h, _ = gaussian_channels(4000, rank=30, seed=1)
+    snr = torch.full((4000,), 10.0)
+    noise = noisy_pilots(h, pilots, snr, generator=torch.Generator().manual_seed(0)) - pilots.take(h)
+    measured = noise.abs().pow(2).mean(dim=(1, 2))
+    assert measured.mean().item() == pytest.approx(noise_variance(h, pilots, snr).mean().item(), rel=0.02)
 
 CONFIG = load_config("configs/fortitran_small.yaml")
 

@@ -74,8 +74,16 @@ python evaluate.py --checkpoint runs/<run name>/best.pt
 
 `train.py` writes `runs/<run name>/` with the config, the best checkpoint,
 the loss history and a plot of the training and validation loss.
-`evaluate.py` writes the test NMSE of the model and of the LS baseline
-(linear interpolation) for each SNR, as a CSV file and a plot.
+`evaluate.py` writes the test NMSE of the model and of two baselines for
+each SNR, as a CSV file and a plot. All methods get the same noisy pilots.
+
+- **LS + bilinear interpolation.** The LS estimates at the pilots are
+  interpolated linearly across the two pilot symbols and across the pilot
+  subcarriers, with linear extrapolation outside the pilots.
+- **LMMSE.** The linear MMSE estimate of the full grid from the noisy
+  pilots, `mu + C_hp (C_pp + noise_var I)^-1 (y_p - mu_p)`. The mean and
+  the covariances come from the training channels, and the noise variance
+  of each sample is known.
 
 All settings are in `configs/fortitran_small.yaml`. Set `num_threads` to the
 number of CPU cores that PyTorch can use.
@@ -87,22 +95,24 @@ threads), an epoch takes about 25 s on a recent laptop CPU. Training stops
 early after about 60 epochs (about 25 minutes). Test NMSE with training
 seed 1:
 
-| SNR at the pilots (dB) | FortiTran NMSE (dB) | LS NMSE, linear interpolation (dB) |
-|---|---|---|
-| 0.0 | -8.6 | -1.4 |
-| 2.5 | -10.2 | -3.6 |
-| 5.0 | -11.4 | -5.6 |
-| 7.5 | -12.2 | -7.4 |
-| 10.0 | -12.7 | -8.8 |
-| 12.5 | -13.0 | -9.8 |
-| 15.0 | -13.2 | -10.6 |
-| 17.5 | -13.3 | -11.0 |
-| 20.0 | -13.4 | -11.3 |
-| 22.5 | -13.4 | -11.5 |
-| 25.0 | -13.4 | -11.6 |
+| SNR at the pilots (dB) | FortiTran NMSE (dB) | LS + bilinear interpolation NMSE (dB) | LMMSE NMSE (dB) |
+|---|---|---|---|
+| 0.0 | -8.6 | -1.4 | -8.3 |
+| 2.5 | -10.2 | -3.6 | -9.4 |
+| 5.0 | -11.4 | -5.6 | -10.3 |
+| 7.5 | -12.2 | -7.4 | -11.1 |
+| 10.0 | -12.7 | -8.8 | -11.6 |
+| 12.5 | -13.0 | -9.8 | -12.0 |
+| 15.0 | -13.2 | -10.6 | -12.2 |
+| 17.5 | -13.3 | -11.0 | -12.4 |
+| 20.0 | -13.4 | -11.3 | -12.5 |
+| 22.5 | -13.4 | -11.5 | -12.5 |
+| 25.0 | -13.4 | -11.6 | -12.5 |
 
-At high SNR, the fast users set the floor of both methods. The pilots are 9
+At high SNR, the fast users set the floor of all methods. The pilots are 9
 symbols apart, which is too far for a Doppler shift above about 700 Hz.
+LMMSE uses one covariance for all users, speeds and positions, so it cannot
+adapt to the channel of each user.
 
 ### Tran: FortiTran without the conv blocks
 
@@ -209,7 +219,7 @@ pytest
 
 ```
 fortitran/model.py      FortiTran model (and Tran, with conv_blocks: false)
-fortitran/data.py       pilots, runtime noise, LS baseline, NMSE
+fortitran/data.py       pilots, runtime noise, LS and LMMSE baselines, NMSE
 configs/                settings of the system, the model and the training
                         (fortitran_small.yaml, and tran_small.yaml without conv blocks)
 data/                   dataset: CSIGen path files of the splits (see data/README.md)
