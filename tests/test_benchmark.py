@@ -1,3 +1,5 @@
+import sys
+
 import numpy as np
 import pytest
 
@@ -23,6 +25,7 @@ def test_count_flops_matches_a_count_by_hand():
     assert not model.training
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="no memory measurement on Windows")
 def test_peak_memory_returns_before_and_after():
     cfg = load_config("configs/fortitran_small.yaml")
     before, after = peak_memory(cfg, batch_size=2, num_threads=1, runs=1)

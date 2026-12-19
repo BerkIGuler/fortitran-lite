@@ -146,7 +146,12 @@ def _peak_rss_child(cfg, batch_size, num_threads, runs):
 
 
 def peak_memory(cfg, batch_size, num_threads, runs=3):
-    """Peak resident memory in MB of a new process before and after `runs` forward passes."""
+    """Peak resident memory in MB of a new process before and after `runs` forward passes.
+
+    Gives NaN on Windows, which does not have the module resource.
+    """
+    if sys.platform == "win32":
+        return float("nan"), float("nan")
     with multiprocessing.get_context("spawn").Pool(1) as pool:
         return pool.apply(_peak_rss_child, (cfg, batch_size, num_threads, runs))
 
@@ -193,8 +198,11 @@ def benchmark_threads(model, cfg, input_shape, flops, num_threads, batch_sizes, 
               f"{row['p99_ms']:>9.3f} {row['min_ms']:>9.3f} {row['per_sample_ms']:>10.4f} "
               f"{row['throughput_per_s']:>10.0f} {row['gflops_per_s']:>8.1f} {peak - before:>7.1f}")
         stage_ms[batch_size] = time_stages(model, input_shape, batch_size, warmup, runs)
-    print(f"mem MB: growth of the peak resident memory of a new process during the forward passes "
-          f"(the process itself uses about {before:.0f} MB)")
+    if np.isnan(before):
+        print("mem MB: not measured on Windows")
+    else:
+        print(f"mem MB: growth of the peak resident memory of a new process during the forward passes "
+              f"(the process itself uses about {before:.0f} MB)")
 
     print("\nTime per stage in ms per forward pass (share of the forward pass with the hooks)")
     print(f"{'stage':<26}{'MFLOP/sample':>14}" + "".join(f"{f'batch {b}':>18}" for b in batch_sizes))

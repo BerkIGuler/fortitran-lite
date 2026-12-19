@@ -8,8 +8,9 @@ estimates at the pilots and estimates the channel on the full OFDM grid.
 The model code is a simplified copy of
 [AdaFortiTran](https://github.com/BerkIGuler/AdaFortiTran). It has the same
 parameter names and the same order of construction as `FortiTranEstimator`
-of that repository. Thus checkpoints of the two codes are interchangeable,
-and the same seed gives the same initial weights.
+of that repository. Thus FortiTran checkpoints of the two codes are
+interchangeable, and the same seed gives the same initial weights. The
+repository also has Tran, a variant without the conv blocks (see below).
 
 ## System
 
@@ -83,7 +84,8 @@ number of CPU cores that PyTorch can use.
 
 With the default config (1 transformer layer, 171k parameters, 4 CPU
 threads), an epoch takes about 25 s on a recent laptop CPU. Training stops
-early after about 60 epochs (about 25 minutes). Test NMSE:
+early after about 60 epochs (about 25 minutes). Test NMSE with training
+seed 1:
 
 | SNR at the pilots (dB) | FortiTran NMSE (dB) | LS NMSE, linear interpolation (dB) |
 |---|---|---|
@@ -166,7 +168,8 @@ For each number of CPU threads (reported separately) and each batch size,
 - **Memory.** How much the peak resident memory of a new process grows
   during the forward passes. This is an estimate.
 
-It writes `results/benchmark.csv` and `results/benchmark_stages.csv`.
+It writes `results/benchmark.csv` and `results/benchmark_stages.csv`. On
+Windows, it does not measure the memory.
 Without `--checkpoint`, the model of `--config` has random weights, which
 gives the same runtime.
 
@@ -205,14 +208,14 @@ pytest
 ## Layout
 
 ```
-fortitran/model.py      FortiTran model
+fortitran/model.py      FortiTran model (and Tran, with conv_blocks: false)
 fortitran/data.py       pilots, runtime noise, LS baseline, NMSE
 configs/                settings of the system, the model and the training
                         (fortitran_small.yaml, and tran_small.yaml without conv blocks)
 data/                   dataset: CSIGen path files of the splits (see data/README.md)
 scripts/prepare_data.py channels from the saved CSIGen paths
 train.py, evaluate.py   training and test
-benchmark.py            inference latency and throughput on the CPU
+benchmark.py            inference latency, throughput, time per stage, FLOPs and memory on the CPU
 tests/                  tests
 ```
 

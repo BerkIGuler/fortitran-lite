@@ -1,4 +1,4 @@
-"""Train FortiTran on clean channels with noise added at runtime.
+"""Train FortiTran (or Tran) on clean channels with noise added at runtime.
 
     python train.py --config configs/fortitran_small.yaml
 
