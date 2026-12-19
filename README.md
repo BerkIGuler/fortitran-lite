@@ -9,8 +9,7 @@ The model code is a simplified copy of
 [AdaFortiTran](https://github.com/BerkIGuler/AdaFortiTran). It has the same
 parameter names and the same order of construction as `FortiTranEstimator`
 of that repository. Thus checkpoints of the two codes are interchangeable,
-and the same seed gives the same initial weights (`tests/test_model.py`
-checks this).
+and the same seed gives the same initial weights.
 
 ## System
 
@@ -201,14 +200,6 @@ alone.
 
 ```bash
 pytest
-```
-
-To also compare the model with the original code, clone AdaFortiTran and
-give its path:
-
-```bash
-git clone https://github.com/BerkIGuler/AdaFortiTran.git ../AdaFortiTran
-ADAFORTITRAN_DIR=../AdaFortiTran pytest
 ```
 
 ## Layout
