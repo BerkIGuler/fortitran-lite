@@ -74,12 +74,15 @@ def test_pilot_pattern_of_the_paper():
     assert pilots.symbols.tolist() == [2, 11]
 
 
-def test_noise_variance_is_one_over_snr():
+def test_noise_variance_is_pilot_power_over_snr():
+    # Pilot power 1 in the first half of the samples and 4 in the second half
     pilots = build_pilots(CONFIG)
-    h = torch.zeros(2000, 120, 14, dtype=torch.complex64)
+    h = torch.ones(2000, 120, 14, dtype=torch.complex64)
+    h[1000:] *= 2
     g = torch.Generator().manual_seed(0)
-    noise = noisy_pilots(h, pilots, torch.full((2000,), 10.0), generator=g)
-    assert noise.abs().pow(2).mean().item() == pytest.approx(0.1, rel=0.02)
+    noise = noisy_pilots(h, pilots, torch.full((2000,), 10.0), generator=g) - pilots.take(h)
+    assert noise[:1000].abs().pow(2).mean().item() == pytest.approx(0.1, rel=0.03)
+    assert noise[1000:].abs().pow(2).mean().item() == pytest.approx(0.4, rel=0.03)
 
 
 def test_ls_interpolation_is_exact_for_a_plane():

@@ -21,12 +21,16 @@ checks this).
 | Pilots | QPSK, every 3rd subcarrier (1, 4, ..., 118), symbols 2 and 11 (0-based) |
 | Channels | Ray-traced with [CSIGen](https://github.com/BerkIGuler/CSIGen) in a part of Boston at 3.5 GHz, SISO |
 | RX speed | 0 to 90 m/s, random direction (maximum Doppler up to about 1 kHz) |
-| SNR | Training: uniform from 0 to 25 dB, test: 0 to 30 dB in steps of 5 dB |
+| SNR at the pilots | Training: uniform from 0 to 25 dB, test: 0 to 25 dB in steps of 2.5 dB |
+
+The training, validation and test sets use the same speed range.
 
 The dataset files hold only clean channels, each scaled to unit average
 power. The training and evaluation scripts add the noise at runtime. Because
 the pilots have unit modulus, the LS estimate at a pilot is the channel plus
-complex Gaussian noise with variance 1/SNR (see `fortitran/data.py`).
+complex Gaussian noise. The SNR is set at the pilots of each sample: the
+noise variance is the mean channel power at the pilots divided by the SNR
+(see `fortitran/data.py`).
 
 ## Setup
 

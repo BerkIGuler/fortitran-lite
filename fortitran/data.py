@@ -7,8 +7,9 @@ pilots are made at runtime:
 
 The pilots are unit-modulus (QPSK) symbols, so N / X has the same
 distribution as N. Thus the LS estimate at a pilot is the true channel at
-that pilot plus complex Gaussian noise with variance 1 / SNR, because each
-channel has unit average power.
+that pilot plus complex Gaussian noise. The SNR is set at the pilots of each
+sample: the noise variance is the mean power of the channel at the pilots
+divided by the SNR.
 """
 import numpy as np
 import torch
@@ -40,9 +41,10 @@ def load_channels(path):
 
 
 def noisy_pilots(h, pilots, snr_db, generator=None):
-    """LS estimates at the pilots for the SNR of each sample (snr_db: [B])."""
+    """LS estimates at the pilots for the pilot SNR of each sample (snr_db: [B])."""
     h_p = pilots.take(h)
-    noise_std = torch.sqrt(10.0 ** (-snr_db / 10) / 2).view(-1, 1, 1)
+    pilot_power = h_p.abs().pow(2).mean(dim=(1, 2))
+    noise_std = torch.sqrt(pilot_power * 10.0 ** (-snr_db / 10) / 2).view(-1, 1, 1)
     noise = torch.complex(torch.randn(h_p.shape, generator=generator),
                           torch.randn(h_p.shape, generator=generator))
     return h_p + noise_std * noise

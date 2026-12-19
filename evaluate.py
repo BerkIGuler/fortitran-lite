@@ -36,14 +36,14 @@ def main():
     print(f"Test: {len(h_test)} channels, checkpoint of epoch {ckpt['epoch']}")
 
     rows = []
-    for snr_db in cfg["test"]["snr_db"]:
-        g = torch.Generator().manual_seed(cfg["test"]["seed"] + int(snr_db))
+    for i, snr_db in enumerate(cfg["test"]["snr_db"]):
+        g = torch.Generator().manual_seed(cfg["test"]["seed"] + i)
         x = noisy_pilots(h_test, pilots, torch.full((len(h_test),), float(snr_db)), generator=g)
         with torch.no_grad():
             h_model = torch.cat([model(x[i:i + 256]) for i in range(0, len(x), 256)])
         row = (snr_db, to_db(nmse(h_model, h_test)), to_db(nmse(ls(x), h_test)))
         rows.append(row)
-        print(f"SNR {snr_db:3d} dB  FortiTran {row[1]:7.2f} dB  LS {row[2]:7.2f} dB")
+        print(f"SNR {snr_db:4.1f} dB  FortiTran {row[1]:7.2f} dB  LS {row[2]:7.2f} dB")
 
     out_dir = Path(args.checkpoint).parent
     with open(out_dir / "nmse_vs_snr.csv", "w", newline="") as f:

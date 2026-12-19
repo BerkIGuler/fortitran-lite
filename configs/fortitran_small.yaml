@@ -32,9 +32,9 @@ train:
   weight_decay: 0.0
   max_epochs: 100
   patience: 10            # stop after this many epochs without a better validation loss
-  snr_db: [0.0, 25.0]     # each training sample gets an SNR from this range (uniform, in dB)
+  snr_db: [0.0, 25.0]     # each training sample gets a pilot SNR from this range (uniform, in dB)
   val_seed: 12345         # fixed noise for the validation set
 
 test:
-  snr_db: [0, 5, 10, 15, 20, 25, 30]
+  snr_db: [0.0, 2.5, 5.0, 7.5, 10.0, 12.5, 15.0, 17.5, 20.0, 22.5, 25.0]
   seed: 54321             # fixed noise for the test set
