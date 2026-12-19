@@ -2,7 +2,12 @@
 
 Ray-traced SISO channels for OFDM channel estimation, made with
 [CSIGen](https://github.com/BerkIGuler/CSIGen). The files hold the paths of
-each channel only (7 MB in total). Build the channels from them with:
+each channel only (7 MB in total).
+
+You only need `python scripts/prepare_data.py`. The generation and split
+steps below are already done and are given for reference.
+
+Build the channels from the path files with:
 
 ```bash
 python scripts/prepare_data.py
@@ -24,22 +29,26 @@ This writes `data/train.npz`, `data/val.npz` and `data/test.npz` (about
 | val | 1,096 |
 | test | 1,074 |
 
-## Generation
+## How the dataset was made (already done)
 
-- CSIGen 0.5.0 (commit `f83be810c6baf5763a7c6db66cf4bca647605033`), Sionna RT 2.2.0, Mitsuba 3.9.1.
+- CSIGen 0.5.0, Sionna RT 2.2.0, Mitsuba 3.9.1.
 - Scene `boston_1` of CSIGen, carrier 3.5 GHz, 6 base stations on rooftops with 6 sectors each (36 TX).
 - TX: one element, 3GPP TR 38.901 pattern, V polarization, 10 degrees downtilt. RX: one isotropic element, 1.5 m above ground.
 - 300 users sampled per TX, each user associated with its strongest TX and solved only for that TX. 10,536 channels with at least one path.
 - The users are stationary in the run. `prepare_data.py` sets the RX velocity when it builds the channels.
 
+Reference only:
+
 ```bash
 csigen-run --config csigen_config.yaml   # from a folder that holds scenes/boston_1 of CSIGen
 ```
 
-## Splits
+## How the splits were made (already done)
 
 The users of the test and validation sets are in square blocks of 50 m
-that do not have training users. The split has two steps:
+that do not have training users. The split has two steps.
+
+Reference only:
 
 ```bash
 csigen-split --run output/boston_1/20261219_015336 --out splits/stage1 --by area --test-ratio 0.1 --seed 1
