@@ -33,10 +33,13 @@ def main():
     parser.add_argument("--config", default="configs/fortitran_small.yaml")
     parser.add_argument("--data-dir", help="overrides train.data_dir of the config")
     parser.add_argument("--name", help="run name (default: config name and time)")
+    parser.add_argument("--seed", type=int, help="overrides train.seed of the config")
     args = parser.parse_args()
 
     cfg = load_config(args.config)
     tc = cfg["train"]
+    if args.seed is not None:
+        tc["seed"] = args.seed
     data_dir = Path(args.data_dir or tc["data_dir"])
     name = args.name or f"{Path(args.config).stem}_{datetime.now():%Y%m%d_%H%M%S}"
     run_dir = Path("runs") / name

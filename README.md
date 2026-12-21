@@ -209,6 +209,70 @@ sizes says that most of it is the temporary (im2col) buffers of the
 convolutions: about 1.9 MB per sample for the 32-to-8 channel convolution
 alone.
 
+## Reproducibility
+
+All random choices use fixed seeds:
+
+| Random choice | Seed |
+|---|---|
+| RX velocities in `scripts/prepare_data.py` | `--seed` of the script (default 1) |
+| Initial weights, order of the training data and training noise | `train.seed` of the config, or `--seed` of `train.py` |
+| Noise of the validation set | `train.val_seed` of the config |
+| Noise of the test set | `test.seed` of the config, plus the index of each SNR |
+
+Each run folder `runs/<run name>/` keeps the config that the run used
+(`config.yaml`, with the seed), the loss history (`history.csv`), the best
+checkpoint (`best.pt`) and the test results (`nmse_vs_snr.csv` and
+`nmse_vs_snr.png`).
+
+The results in this README come from these commands:
+
+```bash
+python scripts/prepare_data.py
+
+# FortiTran and Tran, training seeds 1, 2 and 3
+for model in fortitran tran; do
+  for seed in 1 2 3; do
+    python train.py --config configs/${model}_small.yaml --seed $seed --name ${model}_seed$seed
+    python evaluate.py --checkpoint runs/${model}_seed$seed/best.pt
+  done
+done
+
+# Inference speed, compute and memory
+python benchmark.py --checkpoint runs/fortitran_seed1/best.pt
+python benchmark.py --checkpoint runs/tran_seed1/best.pt
+```
+
+The table in "Reference results" is `runs/fortitran_seed1/nmse_vs_snr.csv`.
+The three-seed table in the Tran section is the mean, the minimum and the
+maximum of the three runs of each model:
+
+```bash
+python - <<'EOF'
+import numpy as np
+for model in ["fortitran", "tran"]:
+    nmse = np.stack([np.loadtxt(f"runs/{model}_seed{s}/nmse_vs_snr.csv", delimiter=",", skiprows=1)[:, 1]
+                     for s in (1, 2, 3)])
+    print(model, "mean", nmse.mean(0).round(2), "min", nmse.min(0).round(2), "max", nmse.max(0).round(2))
+EOF
+```
+
+What repeats exactly:
+
+- `prepare_data.py` gives the same channels bit for bit on each run.
+- On the same machine, with the same package versions and the same
+  `num_threads`, a training run with the same seed gives the same weights
+  and losses bit for bit, and thus the same test NMSE.
+- On another CPU, with other package versions or with another number of
+  threads, the floating-point rounding can change, and the numbers can
+  differ a little. Compare such differences with the variation between the
+  seeds in the Tran section.
+- The FLOP and parameter counts of `benchmark.py` are exact. Its times and
+  the memory growth depend on the CPU and on the other load of the machine.
+
+The results in this README use Python 3.12, PyTorch 2.16.0, NumPy 2.5.5
+and the CSIGen commit in `requirements.txt`.
+
 ## Tests
 
 ```bash
